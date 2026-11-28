@@ -387,15 +387,22 @@
 	new /obj/item/clothing/suit/radiation(src)
 	new /obj/item/clothing/head/radiation(src)
 	new /obj/item/device/geiger_counter(src)
+	new /obj/item/clothing/accessory/rad_patch(src)
+	
 	new /obj/item/clothing/suit/radiation(src)
 	new /obj/item/clothing/head/radiation(src)
 	new /obj/item/device/geiger_counter(src)
+	new /obj/item/clothing/accessory/rad_patch(src)
+	
 	new /obj/item/clothing/suit/radiation(src)
 	new /obj/item/clothing/head/radiation(src)
 	new /obj/item/device/geiger_counter(src)
+	new /obj/item/clothing/accessory/rad_patch(src)
+	
 	new /obj/item/clothing/suit/radiation(src)
 	new /obj/item/clothing/head/radiation(src)
 	new /obj/item/device/geiger_counter(src)
+	new /obj/item/clothing/accessory/rad_patch(src)
 
 /obj/structure/closet/Cross(atom/movable/mover, turf/target, height=1.5, air_group = 0)
 	if(air_group || (height==0 || wall_mounted))
@@ -458,6 +465,8 @@
 			return 0
 
 	else if(isobj(AM))
+		if(istype(AM, /obj/effect) && !istype(AM, /obj/effect/dummy/chameleon))
+			return 0
 		if(AM.density || AM.anchored || istype(AM,/obj/structure/closet))
 			return 0
 		else if(locked_to == AM)
