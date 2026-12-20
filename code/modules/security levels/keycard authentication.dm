@@ -29,7 +29,7 @@ var/global/list/obj/machinery/keycard_auth/authenticators = list()
 	authenticators += src
 
 /obj/machinery/keycard_auth/attack_ai(mob/user as mob)
-	if(ismalf(user))
+	if(isAdminGhost(user) || ismalf(user))
 		..()
 	else
 		to_chat(user, "<span class='notice'>The station AI is not to interact with these devices.</span>")
@@ -78,7 +78,9 @@ var/global/list/obj/machinery/keycard_auth/authenticators = list()
 	authenticators -= src
 
 /obj/machinery/keycard_auth/attack_hand(mob/user as mob)
-	if(user.stat || stat & (NOPOWER|BROKEN|FORCEDISABLE))
+	if(user.stat && !isAdminGhost(user))
+		return
+	if(stat & (NOPOWER|BROKEN|FORCEDISABLE))
 		to_chat(user, "<span class='notice'>This device is not powered.</span>")
 		return
 	if(busy)
@@ -109,7 +111,7 @@ var/global/list/obj/machinery/keycard_auth/authenticators = list()
 		//no public command, we're not commies
 		dat += "<li><A href='?src=\ref[src];triggerevent=Toggle Emergency Civilian areas Access'>[(access_bar in all_access_list) ? "Revoke" : "Grant"] Emergency Civilian areas Access</A></li>"
 		dat += "<li><A href='?src=\ref[src];triggerevent=Toggle Emergency Supply Access'>[(access_cargo in all_access_list) ? "Revoke" : "Grant"] Emergency Supply Access</A></li>"
-			
+
 		user << browse(HTML_SKELETON(dat), "window=keycard_auth;size=500x400")
 	if(screen == 2)
 
@@ -125,10 +127,12 @@ var/global/list/obj/machinery/keycard_auth/authenticators = list()
 /obj/machinery/keycard_auth/Topic(href, href_list)
 	if(..())
 		return 1
+	if(usr.stat && !isAdminGhost(usr))
+		return
 	if(busy)
 		to_chat(usr, "<span class='notice'>This device is busy.</span>")
 		return
-	if(usr.stat || stat & (BROKEN|NOPOWER|FORCEDISABLE))
+	if(stat & (NOPOWER|BROKEN|FORCEDISABLE))
 		to_chat(usr, "<span class='notice'>This device is without power.</span>")
 		return
 	if(href_list["triggerevent"])
@@ -200,7 +204,7 @@ var/global/list/obj/machinery/keycard_auth/authenticators = list()
 				feedback_inc("alert_keycard_auth_secRevoke",1)
 			else
 				make_doors_all_access(get_region_accesses(1))
-				feedback_inc("alert_keycard_auth_secGrant",1)			
+				feedback_inc("alert_keycard_auth_secGrant",1)
 		if("Toggle Emergency Medical Access")
 			if(access_medical in all_access_list)
 				revoke_doors_all_access(get_region_accesses(2))
@@ -214,29 +218,29 @@ var/global/list/obj/machinery/keycard_auth/authenticators = list()
 				feedback_inc("alert_keycard_auth_sciRevoke",1)
 			else
 				make_doors_all_access(get_region_accesses(3))
-				feedback_inc("alert_keycard_auth_sciGrant",1)	
+				feedback_inc("alert_keycard_auth_sciGrant",1)
 		if("Toggle Emergency Engineering Access")
 			if(access_engine_minor in all_access_list)
 				revoke_doors_all_access(get_region_accesses(4) - list(access_maint_tunnels))
 				feedback_inc("alert_keycard_auth_engRevoke",1)
 			else
 				make_doors_all_access(get_region_accesses(4) - list(access_maint_tunnels))
-				feedback_inc("alert_keycard_auth_engGrant",1)	
+				feedback_inc("alert_keycard_auth_engGrant",1)
 		if("Toggle Emergency Civilian areas Access")
 			if(access_bar in all_access_list)
 				revoke_doors_all_access(get_region_accesses(6))
 				feedback_inc("alert_keycard_auth_civRevoke",1)
 			else
 				make_doors_all_access(get_region_accesses(6))
-				feedback_inc("alert_keycard_auth_civGrant",1)	
+				feedback_inc("alert_keycard_auth_civGrant",1)
 		if("Toggle Emergency Supply Access")
 			if(access_cargo in all_access_list)
 				revoke_doors_all_access(get_region_accesses(7))
 				feedback_inc("alert_keycard_auth_supRevoke",1)
 			else
 				make_doors_all_access(get_region_accesses(7))
-				feedback_inc("alert_keycard_auth_supGrant",1)	
-		
+				feedback_inc("alert_keycard_auth_supGrant",1)
+
 		if("Emergency Response Team")
 			var/datum/striketeam/ert/response_team = new()
 			response_team.mission = ert_reason
